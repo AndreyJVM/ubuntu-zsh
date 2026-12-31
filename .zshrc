@@ -1,3 +1,4 @@
+# ubuntu-zsh v1.3.0
 # Interactive sessions only.
 [[ -o interactive ]] || return
 

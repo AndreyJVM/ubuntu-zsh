@@ -89,4 +89,59 @@ mkdir -p fresh/.config/ubuntu-zsh
 cp personal fresh/.config/ubuntu-zsh/local.zsh
 HOME="$HOME/fresh" bash /fixture/install.sh
 cmp personal fresh/.config/ubuntu-zsh/local.zsh
+
+echo 'Lifecycle and read-only previews'
+export HOME="$PWD/lifecycle"
+mkdir "$HOME"
+cd "$HOME"
+cli() { curl -fsSL file:///fixture/install.sh | bash -s -- "$@"; }
+tree_state() {
+  find . -printf '%p %i %m %T@\n' | sort
+  find . -type f -exec sha256sum {} + | sort
+}
+preview() {
+  local before
+  before=$(tree_state)
+  cli --dry-run "$@"
+  test "$before" = "$(tree_state)"
+}
+preview
+if cli --unknown || cli --update --uninstall || cli --update || cli --restore; then exit 1; fi
+cfg="$HOME/.config/ubuntu-zsh"
+mkdir -p "$cfg"
+echo '# original' > .zshrc
+echo '# existing module' > "$cfg/prompt.zsh"
+echo '# unrelated' > "$cfg/other"
+cli
+echo 'export CUSTOM_VALUE=retained' > "$cfg/local.zsh"
+inode=$(stat -c %i "$cfg/local.zsh")
+echo '# custom loader' >> .zshrc
+echo '# local edit' >> "$cfg/history.zsh"
+cp .zshrc edited
+cp "$cfg/history.zsh" history
+preview --update
+cli --update
+cmp .zshrc /fixture/.zshrc
+cmp "$cfg/history.zsh" /fixture/config/history.zsh
+cli --update
+preview --restore
+cli --restore
+cmp .zshrc edited
+cmp "$cfg/history.zsh" history
+zsh -ic '[[ $CUSTOM_VALUE == retained ]]'
+if cli --restore; then exit 1; fi
+preview --uninstall
+cli --uninstall
+grep -qx '# original' .zshrc
+grep -qx '# existing module' "$cfg/prompt.zsh"
+test ! -e "$cfg/history.zsh"
+test -f "$cfg/other"
+cli --uninstall
+test "$inode" = "$(stat -c %i "$cfg/local.zsh")"
+grep -qx 'export CUSTOM_VALUE=retained' "$cfg/local.zsh"
+mkdir empty
+HOME="$PWD/empty" bash /fixture/install.sh
+HOME="$PWD/empty" bash /fixture/install.sh --uninstall
+test ! -e empty/.zshrc
+test -f empty/.config/ubuntu-zsh/local.zsh
 printf "\nPASS\n"

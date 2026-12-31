@@ -1,4 +1,5 @@
 #!/bin/bash
+{
 set -euo pipefail
 umask 077
 die() { printf 'Ошибка: %s\n' "$*" >&2; exit 1; }
@@ -11,11 +12,20 @@ die() { printf 'Ошибка: %s\n' "$*" >&2; exit 1; }
 . /etc/os-release
 [[ $ID == ubuntu && ( $VERSION_ID == 22.04 || $VERSION_ID == 24.04 ) ]] ||
   die 'Поддерживаются Ubuntu 22.04 и 24.04.'
-src="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/.zshrc"
 dst="$HOME/.zshrc"
-[[ -s $src && -f $src && -r $src ]] || die 'Нет .zshrc рядом с install.sh.'
 [[ ! -L $dst && ( ! -e $dst || -f $dst ) ]] || die "Проверьте $dst: нужен обычный файл."
 [[ ! -e $dst.zwc && ! -L $dst.zwc ]] || die "Сначала переместите $dst.zwc."
+
+tmp=$(mktemp "$HOME/.zshrc.tmp.XXXXXXXX")
+trap 'rm -f -- "$tmp"' EXIT
+if [[ -n ${BASH_SOURCE[0]:-} ]]; then
+  src="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/.zshrc"
+  [[ -f $src && -r $src ]] || die 'Нет .zshrc рядом с install.sh.'
+  cat -- "$src" > "$tmp"
+else
+  curl -fsSL https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/main/.zshrc -o "$tmp"
+fi
+[[ -s $tmp ]] || die 'Получен пустой конфиг.'
 
 missing=()
 for pkg in zsh zsh-autosuggestions zsh-syntax-highlighting iproute2; do
@@ -31,14 +41,11 @@ fi
 for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
   [[ -r /usr/share/$plugin/$plugin.zsh ]] || die "Не найден плагин $plugin."
 done
-/usr/bin/zsh -fn "$src"
-if [[ -f $dst ]] && cmp -s -- "$src" "$dst"; then
+/usr/bin/zsh -fn "$tmp"
+if [[ -f $dst ]] && cmp -s -- "$tmp" "$dst"; then
   echo 'Конфигурация уже установлена.'
   exit 0
 fi
-tmp=$(mktemp "$HOME/.zshrc.tmp.XXXXXXXX")
-trap 'rm -f -- "$tmp"' EXIT
-cat -- "$src" > "$tmp"
 if [[ -f $dst ]]; then
   backup=$(mktemp "$dst.bak.XXXXXXXX")
   cat -- "$dst" > "$backup"
@@ -46,3 +53,4 @@ if [[ -f $dst ]]; then
 fi
 mv -fT -- "$tmp" "$dst"
 echo 'Готово. Для проверки запустите /usr/bin/zsh. Оболочка входа сохранена.'
+}

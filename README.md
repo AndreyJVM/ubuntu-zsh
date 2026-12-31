@@ -4,13 +4,15 @@
 
 ## Быстрый старт
 
-Запустите от обычного пользователя без sudo. Понадобится Git (если его нет, выполните `sudo apt-get update && sudo apt-get install -y git`).
+Запустите от обычного пользователя без sudo. Нужен только curl, Git не требуется.
 
 ```bash
-( dir=$(mktemp -d) && git clone --depth 1 https://github.com/AndreyJVM/ubuntu-zsh.git "$dir" && bash "$dir/install.sh" )
+curl -fsSL https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/main/install.sh | bash
 ```
 
-Каждый запуск получает свежую версию из ветки main во временный каталог. Если репозиторий уже скачан, выполните из его корня одну команду.
+Команда выполняет [install.sh](./install.sh) из ветки main. Скрипт скачивает [.zshrc](./.zshrc) во временный файл. Если curl отсутствует, установите его через `sudo apt-get update && sudo apt-get install -y curl`.
+
+Для установки из локальной копии выполните в корне репозитория
 
 ```bash
 bash ./install.sh

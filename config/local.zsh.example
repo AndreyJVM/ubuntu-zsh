@@ -1,0 +1,4 @@
+# Personal settings. The installer never replaces an existing local.zsh.
+# alias projects='cd ~/projects'
+# PROMPT='[%?] %n@%m:%~ %# '
+# export EDITOR=vim

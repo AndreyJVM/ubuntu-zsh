@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$HOME"
 shopt -s nullglob
-# Fetch both files from the checkout, including PR changes from forks.
+# Fetch all files from the checkout, including PR changes from forks.
 export UBUNTU_ZSH_BASE_URL=file:///fixture
 run() {
   curl -fsSL "$UBUNTU_ZSH_BASE_URL/install.sh" | bash
@@ -48,4 +48,45 @@ echo 'Server functions and interactive reload'
 zsh -ic 'source /fixture/tests/functions.zsh'
 printf '%s\n' 'whence -w sysinfo' 'exit' | zsh -ic 'zreload' > reload.out
 grep -q 'sysinfo: function' reload.out
+echo 'Module layout and personal settings'
+cfg=$HOME/.config/ubuntu-zsh
+cmp "$cfg/local.zsh" /fixture/config/local.zsh.example
+for file in /fixture/config/*.zsh; do
+  cmp "$file" "$cfg/${file##*/}"
+  test "$(stat -c %a "$cfg/${file##*/}")" = 600
+done
+cat > "$cfg/local.zsh" <<'LOCAL'
+alias logs='echo personal'
+PROMPT='custom> '
+export PERSONAL_SETTING=kept
+LOCAL
+cp "$cfg/local.zsh" personal
+inode=$(stat -c %i "$cfg/local.zsh")
+echo '# edited module' >> "$cfg/prompt.zsh"
+cp "$cfg/prompt.zsh" previous
+run
+cmp previous "$cfg"/prompt.zsh.bak.*
+cmp /fixture/config/prompt.zsh "$cfg/prompt.zsh"
+bash /fixture/install.sh
+cmp personal "$cfg/local.zsh"
+test "$inode" = "$(stat -c %i "$cfg/local.zsh")"
+zsh -ic '[[ $aliases[logs] == "echo personal" && $PROMPT == "custom> " && $PERSONAL_SETTING == kept ]]'
+zsh -ic 'zreload' <<< '[[ $PERSONAL_SETTING == kept && $PROMPT == "custom> " ]] && exit 0 || exit 1'
+
+echo 'Reject broken modules before replacing any file'
+cp -R /fixture/config "$HOME/config"
+mkdir broken
+mv config broken/
+cp /fixture/{install.sh,.zshrc} broken/
+echo '# new version' >> broken/config/history.zsh
+echo 'if then' > broken/config/plugins.zsh
+if bash broken/install.sh; then exit 1; fi
+cmp "$cfg/history.zsh" /fixture/config/history.zsh
+cmp "$cfg/plugins.zsh" /fixture/config/plugins.zsh
+cmp personal "$cfg/local.zsh"
+echo 'Preserve pre-existing personal settings on first install'
+mkdir -p fresh/.config/ubuntu-zsh
+cp personal fresh/.config/ubuntu-zsh/local.zsh
+HOME="$HOME/fresh" bash /fixture/install.sh
+cmp personal fresh/.config/ubuntu-zsh/local.zsh
 printf "\nPASS\n"

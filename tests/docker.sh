@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 version=${1:?Specify an Ubuntu version}
 # Send only the files under test. No host mounts or Git credentials.
-COPYFILE_DISABLE=1 tar -cf - install.sh .zshrc tests/install.sh tests/functions.zsh |
+COPYFILE_DISABLE=1 tar -cf - install.sh .zshrc config tests/install.sh tests/functions.zsh |
   docker run --rm -i "ubuntu:$version" bash -euc '
     mkdir /fixture
     tar -xf - -C /fixture

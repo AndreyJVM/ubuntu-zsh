@@ -23,13 +23,13 @@ if [[ -n ${BASH_SOURCE[0]:-} ]]; then
   [[ -f $src && -r $src ]] || die 'Missing or unreadable .zshrc next to install.sh.'
   cat -- "$src" > "$tmp"
 else
-  base=${UBUNTU_ZSH_BASE_URL:-https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/v1.0.0}
+  base=${UBUNTU_ZSH_BASE_URL:-https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/v1.1.0}
   curl -fsSL "$base/.zshrc" -o "$tmp"
 fi
 [[ -s $tmp ]] || die 'Empty configuration file.'
 
 missing=()
-for pkg in zsh zsh-autosuggestions zsh-syntax-highlighting iproute2; do
+for pkg in zsh zsh-autosuggestions zsh-syntax-highlighting iproute2 procps openssl curl ca-certificates; do
   if [[ $(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true) != 'install ok installed' ]]; then
     missing+=("$pkg")
   fi

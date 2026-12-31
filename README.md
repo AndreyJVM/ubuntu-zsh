@@ -3,17 +3,18 @@
 [![Docker tests](https://github.com/AndreyJVM/ubuntu-zsh/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/AndreyJVM/ubuntu-zsh/actions/workflows/test.yml)
 
 Два плагина из Ubuntu, стандартное дополнение по Tab и ASCII-приглашение. Без Oh My Zsh, специальных шрифтов, сетевых запросов и вызовов Git при отрисовке строки.
-[Релиз v1.0.0](https://github.com/AndreyJVM/ubuntu-zsh/releases/tag/v1.0.0) · [История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE)
+
+[Релиз v1.1.0](https://github.com/AndreyJVM/ubuntu-zsh/releases/tag/v1.1.0) · [История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE)
 
 ## Быстрый старт
 
 Запустите от обычного пользователя без sudo. Нужен только curl, Git не требуется.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/v1.0.0/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/v1.1.0/install.sh | bash
 ```
 
-Команда выполняет [install.sh](./install.sh) из выпуска v1.0.0. Скрипт скачивает [.zshrc](./.zshrc) во временный файл. Если curl отсутствует, установите его через `sudo apt-get update && sudo apt-get install -y curl`.
+Команда выполняет [install.sh](./install.sh) из выпуска v1.1.0. Скрипт скачивает [.zshrc](./.zshrc) во временный файл. Если curl отсутствует, установите его через `sudo apt-get update && sudo apt-get install -y curl`.
 
 Для установки из локальной копии выполните в корне репозитория
 
@@ -32,7 +33,7 @@ bash ./install.sh
 ```bash
 sudo apt-get update
 sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y \
-  zsh zsh-autosuggestions zsh-syntax-highlighting iproute2
+  zsh zsh-autosuggestions zsh-syntax-highlighting iproute2 procps openssl curl ca-certificates
 /usr/bin/zsh -fn ./.zshrc && cp -i -- ./.zshrc "$HOME/.zshrc"
 ```
 
@@ -81,6 +82,26 @@ Docker устанавливается отдельно. Если прав мал
 
 История общая для SSH-сессий. В памяти до 120 000 команд, в ~/.zsh_history сохраняется около 100 000. Ctrl+R ищет по истории. Начальный пробел исключает команду из сохранённой истории Zsh. Секреты в аргументах команд всё равно могут быть видны другим процессам.
 
+## Серверные функции v1.1.0
+
+После установки запустите новый сеанс Zsh и введите `zhelp`. Для обновления с v1.0.0 повторите команду из раздела «Быстрый старт». Установщик сохранит старый файл целиком. Свои изменения перенесите из копии вручную.
+
+| Команда | Что показывает или делает |
+|---|---|
+| `sysinfo` | Хост, ОС, ядро, CPU, время работы, нагрузка, память, корневой раздел, IP и число контейнеров при доступном Docker |
+| `localip` | Адреса интерфейсов с областью действия global |
+| `myip` | Внешний IP через HTTPS-запрос к api.ipify.org |
+| `listening 8080` | Слушающие TCP и UDP сокеты на порту 8080. Сведения о чужих процессах могут быть скрыты |
+| `topcpu` / `topmem` | До десяти процессов по CPU или памяти |
+| `bigfiles /var/log` | Десять крупнейших файлов в дереве каталогов без перехода на другие файловые системы |
+| `dirsize /srv` | Размер подкаталогов первого уровня и общий размер |
+| `certinfo example.org 443` | Владелец, издатель и сроки действия TLS-сертификата. Порт по умолчанию 443 |
+| `mkcd "new project"` | Создать каталог и перейти в него |
+| `zhelp` | Краткая справка по командам |
+| `zreload` | Проверить синтаксис .zshrc и заменить текущую оболочку новым экземпляром Zsh |
+
+Без пути `bigfiles` и `dirsize` работают в текущем каталоге. `certinfo` выводит данные сертификата даже при ошибке доверия. Перед `zreload` завершите фоновые задания и сохраните временные настройки. Неэкспортированные переменные будут потеряны.
+
 ## Troubleshooting
 
 **Сломался конфиг.** В открытом терминале запустите Zsh без пользовательских файлов и найдите ошибку.
@@ -112,6 +133,8 @@ exec /bin/bash -l
 ## Автотесты
 
 При каждом push и pull request GitHub Actions запускает два контейнера Ubuntu. В тестах curl читает оба файла из проверяемого коммита через `file://`. Так изменения в pull request проверяются до слияния с main. Доступность GitHub по HTTPS проверка не охватывает.
+
+Тесты проверяют установку без Git, повторный запуск, резервную копию, права доступа, плагины, приглашение, серверные функции и перезапуск Zsh. Для TLS запускается локальный сервер OpenSSL, а ответ ipify имитируется.
 
 Локально из корня репозитория при запущенном Docker выполните
 

@@ -44,4 +44,8 @@ zsh -ic '
   print -r -- "$rendered"
   [[ $rendered == "[1] tester@${HOST%%.*}:~ % " ]]
 '
+echo 'Server functions and interactive reload'
+zsh -ic 'source /fixture/tests/functions.zsh'
+printf '%s\n' 'whence -w sysinfo' 'exit' | zsh -ic 'zreload' > reload.out
+grep -q 'sysinfo: function' reload.out
 echo PASS

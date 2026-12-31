@@ -3,16 +3,17 @@
 [![Docker tests](https://github.com/AndreyJVM/ubuntu-zsh/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/AndreyJVM/ubuntu-zsh/actions/workflows/test.yml)
 
 Два плагина из Ubuntu, стандартное дополнение по Tab и ASCII-приглашение. Без Oh My Zsh, специальных шрифтов, сетевых запросов и вызовов Git при отрисовке строки.
+[Релиз v1.0.0](https://github.com/AndreyJVM/ubuntu-zsh/releases/tag/v1.0.0) · [История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE)
 
 ## Быстрый старт
 
 Запустите от обычного пользователя без sudo. Нужен только curl, Git не требуется.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/v1.0.0/install.sh | bash
 ```
 
-Команда выполняет [install.sh](./install.sh) из ветки main. Скрипт скачивает [.zshrc](./.zshrc) во временный файл. Если curl отсутствует, установите его через `sudo apt-get update && sudo apt-get install -y curl`.
+Команда выполняет [install.sh](./install.sh) из выпуска v1.0.0. Скрипт скачивает [.zshrc](./.zshrc) во временный файл. Если curl отсутствует, установите его через `sudo apt-get update && sudo apt-get install -y curl`.
 
 Для установки из локальной копии выполните в корне репозитория
 

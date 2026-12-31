@@ -23,7 +23,7 @@ if [[ -n ${BASH_SOURCE[0]:-} ]]; then
   [[ -f $src && -r $src ]] || die 'Missing or unreadable .zshrc next to install.sh.'
   cat -- "$src" > "$tmp"
 else
-  base=${UBUNTU_ZSH_BASE_URL:-https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/main}
+  base=${UBUNTU_ZSH_BASE_URL:-https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/v1.0.0}
   curl -fsSL "$base/.zshrc" -o "$tmp"
 fi
 [[ -s $tmp ]] || die 'Empty configuration file.'

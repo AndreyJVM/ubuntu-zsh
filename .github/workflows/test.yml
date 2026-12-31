@@ -1,0 +1,20 @@
+name: Docker tests
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Ubuntu ${{ matrix.ubuntu }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['22.04', '24.04']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash tests/docker.sh "${{ matrix.ubuntu }}"

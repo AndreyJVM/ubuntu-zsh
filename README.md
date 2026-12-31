@@ -1,5 +1,7 @@
 # Zsh для Ubuntu Server 22.04 / 24.04 LTS
 
+[![Docker tests](https://github.com/AndreyJVM/ubuntu-zsh/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/AndreyJVM/ubuntu-zsh/actions/workflows/test.yml)
+
 Два плагина из Ubuntu, стандартное дополнение по Tab и ASCII-приглашение. Без Oh My Zsh, специальных шрифтов, сетевых запросов и вызовов Git при отрисовке строки.
 
 ## Быстрый старт
@@ -105,3 +107,14 @@ exec /bin/bash -l
 ```
 
 **Bash-скрипты.** Сохраняйте первую строку `#!/bin/bash` и запускайте файл через `bash script.sh` или `./script.sh` с правом исполнения. Команда `source script.sh` выполняет код в текущей оболочке, игнорируя shebang. В Zsh отличаются индексация массивов, разбиение переменных на слова и обработка шаблонов без совпадений.
+
+## Автотесты
+
+При каждом push и pull request GitHub Actions запускает два контейнера Ubuntu. В тестах curl читает оба файла из проверяемого коммита через `file://`. Так изменения в pull request проверяются до слияния с main. Доступность GitHub по HTTPS проверка не охватывает.
+
+Локально из корня репозитория при запущенном Docker выполните
+
+```bash
+bash tests/docker.sh 22.04
+bash tests/docker.sh 24.04
+```

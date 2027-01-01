@@ -6,9 +6,59 @@
 
 [Релиз v1.3.0](https://github.com/AndreyJVM/ubuntu-zsh/releases/tag/v1.3.0) · [История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE)
 
-## Быстрый старт
+## Установка на сервере без sudo
 
-Запустите от обычного пользователя без sudo. Для загрузки нужен curl. Для установки недостающих пакетов нужен sudo. Git не требуется.
+На одном сервере пакеты устанавливаются один раз. Конфигурацию каждый пользователь ставит отдельно. Установщик от root не запускайте.
+
+### 1. Администратор — системные пакеты
+
+В сеансе root выполните только команды Ubuntu.
+
+```bash
+apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+  zsh zsh-autosuggestions zsh-syntax-highlighting iproute2 procps openssl curl ca-certificates
+```
+
+Оставьте сеанс root открытым. Подключитесь по SSH под нужной учётной записью или выполните из root `su - andrey`, заменив `andrey` именем существующего пользователя. Дефис нужен для входа с его домашним каталогом и окружением.
+
+### 2. Обычный пользователь — личные настройки
+
+Проверьте имя и домашний каталог. Это должна быть ваша учётная запись, например `andrey` и `/home/andrey`.
+
+```bash
+id -un
+echo "$HOME"
+```
+
+Выполните под этим пользователем
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/main/install.sh | bash -s -- --user-only
+```
+
+Флаг `--user-only` доступен в ветке main. Он исключает вызов sudo. Если пакетов не хватает, скрипт напечатает команду для администратора и завершится до записи файлов. После установки пакетов повторите шаг 2. Для обновления добавьте `--update` после `--user-only`.
+
+### 3. Проверка и выбор оболочки
+
+```bash
+/usr/bin/zsh
+zhelp
+```
+
+Вернуться в прежнюю оболочку можно через `exit`. Смена оболочки входа необязательна. Если у пользователя нет пароля для chsh, после проверки администратор может назначить Zsh **конкретному обычному пользователю** из сеанса root. Замените `andrey` его именем.
+
+```bash
+account=andrey
+shell_path=$(grep -Ex '/(usr/)?bin/zsh' /etc/shells | head -n 1)
+[ "$(id -u "$account")" -gt 0 ] && [ -x "$shell_path" ] && chsh -s "$shell_path" "$account"
+```
+
+Проверьте вход во втором SSH-сеансе, прежде чем закрывать исходный.
+
+## Быстрый старт с релизом v1.3.0
+
+
+Запустите от обычного пользователя без sudo. Для загрузки нужен curl. После шага 1 sudo не нужен. При нехватке пакетов релиз попробует вызвать sudo. Git не требуется.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/v1.3.0/install.sh | bash
@@ -89,11 +139,9 @@ PROMPT='%n@%m:%~ %# '
 
 ## Установка вручную
 
-Если используете install.sh, пропустите этот раздел. Команды выполняйте из корня репозитория.
+Если используете install.sh, пропустите этот раздел. После шага 1 выполните команды из корня репозитория под обычным пользователем.
 
 ```bash
-sudo apt-get update
-sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y \
   zsh zsh-autosuggestions zsh-syntax-highlighting iproute2 procps openssl curl ca-certificates
 mkdir -p "$HOME/.config/ubuntu-zsh"
 cp -i -- config/*.zsh "$HOME/.config/ubuntu-zsh/"
@@ -197,7 +245,7 @@ exec /bin/bash -l
 
 ## Автотесты
 
-При каждом push и pull request GitHub Actions запускает два контейнера Ubuntu. В тестах curl читает установщик и конфигурацию из проверяемого коммита через `file://`. Так изменения в pull request проверяются до слияния с main. Доступность GitHub по HTTPS проверка не охватывает.
+При каждом push и pull request GitHub Actions проверяет обе версии Ubuntu в отдельных контейнерах с sudo и без него. В тестах curl читает установщик и конфигурацию из проверяемого коммита через `file://`. Так изменения в pull request проверяются до слияния с main. Доступность GitHub по HTTPS проверка не охватывает.
 
 Тесты проверяют установку без Git, повторный запуск, резервную копию, права доступа, плагины, приглашение, серверные функции, перезапуск Zsh, сохранение local.zsh, замену модулей, все четыре флага, сохранение точки отката, повторное удаление и отказ при синтаксической ошибке. Для TLS запускается локальный сервер OpenSSL, а ответ ipify имитируется.
 
@@ -206,4 +254,6 @@ exec /bin/bash -l
 ```bash
 bash tests/docker.sh 22.04
 bash tests/docker.sh 24.04
+bash tests/docker.sh 22.04 --no-sudo
+bash tests/docker.sh 24.04 --no-sudo
 ```

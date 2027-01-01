@@ -18,3 +18,5 @@ jobs:
         with:
           persist-credentials: false
       - run: bash tests/docker.sh "${{ matrix.ubuntu }}"
+      - name: Install as a regular user without sudo
+        run: bash tests/docker.sh "${{ matrix.ubuntu }}" --no-sudo

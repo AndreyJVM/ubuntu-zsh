@@ -6,13 +6,15 @@ die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
 action=install
 dry=0
+user_only=0
 for arg in "$@"; do
   case "$arg" in
+    --user-only) user_only=1 ;;
     --dry-run) dry=1 ;;
     --update|--restore|--uninstall)
       [[ $action == install ]] || die 'Choose one action only.'
       action=${arg#--} ;;
-    --help|-h) echo 'Usage: bash install.sh [--update|--restore|--uninstall] [--dry-run]'; exit 0 ;;
+    --help|-h) echo 'Usage: bash install.sh [--update|--restore|--uninstall] [--user-only] [--dry-run]'; exit 0 ;;
     *) die "Unknown option: $arg" ;;
   esac
 done
@@ -95,9 +97,16 @@ else
   done
 fi
 
+if (( ${#missing[@]} )); then
+  if (( user_only )) || ! command -v sudo >/dev/null; then
+    printf 'Missing packages. Ask root to run:\napt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y %s\n' "${missing[*]}" >&2
+    if (( ! dry )); then exit 1; fi
+  fi
+fi
+
 if (( dry )); then
   echo "Dry run: $action. No changes will be made."
-  if (( ${#missing[@]} )); then echo "Install packages: ${missing[*]}"; fi
+  if (( ${#missing[@]} && ! user_only )) && command -v sudo >/dev/null; then echo "Install packages: ${missing[*]}"; fi
   for key in "${files[@]}"; do
     file=$(target "$key")
     if [[ $action == restore || $action == uninstall ]]; then

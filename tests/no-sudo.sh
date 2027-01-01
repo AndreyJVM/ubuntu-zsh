@@ -6,6 +6,12 @@ as_user() { runuser -u tester -- "$@"; }
 if bash /fixture/install.sh --user-only; then exit 1; fi
 if as_user bash /fixture/install.sh --user-only 2>/tmp/missing; then exit 1; fi
 grep -q 'apt-get install -y .*zsh' /tmp/missing
+# Even if sudo is on PATH, user-only mode must never invoke it.
+mkdir /tmp/probe
+printf '%s\n' '#!/bin/sh' 'touch /tmp/sudo-called' 'exit 1' > /tmp/probe/sudo
+chmod 755 /tmp/probe/sudo
+if as_user env PATH="/tmp/probe:$PATH" bash /fixture/install.sh --user-only; then exit 1; fi
+test ! -e /tmp/sudo-called
 test ! -e /home/tester/.config/ubuntu-zsh
 test ! -e /home/tester/.zshrc
 apt-get update

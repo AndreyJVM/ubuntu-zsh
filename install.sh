@@ -191,7 +191,7 @@ src=
 if [[ -n ${BASH_SOURCE[0]:-} ]]; then
   src="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 else
-  base=${UBUNTU_ZSH_BASE_URL:-https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/v1.3.0}
+  base=${UBUNTU_ZSH_BASE_URL:-https://raw.githubusercontent.com/AndreyJVM/ubuntu-zsh/v1.3.1}
 fi
 fetch() {
   if [[ -n $src ]]; then

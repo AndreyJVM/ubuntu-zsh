@@ -142,7 +142,6 @@ PROMPT='%n@%m:%~ %# '
 Если используете install.sh, пропустите этот раздел. После шага 1 выполните команды из корня репозитория под обычным пользователем.
 
 ```bash
-  zsh zsh-autosuggestions zsh-syntax-highlighting iproute2 procps openssl curl ca-certificates
 mkdir -p "$HOME/.config/ubuntu-zsh"
 cp -i -- config/*.zsh "$HOME/.config/ubuntu-zsh/"
 cp -n -- config/local.zsh.example "$HOME/.config/ubuntu-zsh/local.zsh"
